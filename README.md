@@ -63,3 +63,7 @@ print(f"Baked {anim.start_frame}..{anim.end_frame} ({anim.matched_tracks} tracks
 ## License
 
 MIT
+
+## Dataset processing
+
+See [NatsumiSan dataset pipeline](dataset/README.md) for visibility-aware multi-part baking, multi-actor export and Blender validation.

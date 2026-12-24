@@ -36,6 +36,7 @@ class VmdMotion:
     bone_tracks: Dict[str, List[VmdBoneKey]] = field(default_factory=dict)
     ik_tracks: Dict[str, List[Tuple[int, bool]]] = field(default_factory=dict)
     max_frame: int = 0
+    visibility: Dict[int, bool] = field(default_factory=dict)
 
 
 def _extract_ip16(raw64: bytes) -> Tuple[int, ...]:
@@ -141,14 +142,15 @@ def load_vmd_bytes(data: bytes) -> VmdMotion:
         raw_ik: Dict[str, Dict[int, bool]] = {}
         for _ in range(prop_count):
             if pos + 9 > len(data):
-                break
-            frame, _visible, ik_count = struct.unpack_from("<IBI", data, pos)
+                raise ValueError('Truncated Show/IK key')
+            frame, visible, ik_count = struct.unpack_from("<IBI", data, pos)
+            motion.visibility[frame] = bool(visible)
             pos += 9
             if frame > max_frame:
                 max_frame = frame
             for _ in range(ik_count):
                 if pos + 21 > len(data):
-                    break
+                    raise ValueError('Truncated IK switch')
                 ik_name_b, enabled_b = struct.unpack_from("<20sB", data, pos)
                 pos += 21
                 ik_name = _decode_cp932(ik_name_b)
